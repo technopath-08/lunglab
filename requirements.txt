@@ -1,0 +1,5 @@
+streamlit
+pillow
+numpy
+requests
+tensorflow>=2.15,<2.20
