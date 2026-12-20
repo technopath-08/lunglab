@@ -166,5 +166,3 @@ Note: The X-ray dataset and trained weights are not bundled in Git due to size a
 
 Pritesh Kumar Dash
 
-
-```
