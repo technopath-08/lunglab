@@ -1,4 +1,3 @@
-
 # LungLab
 
 A deep learning chest X-ray classification project using DenseNet121 transfer learning to sort images into four classes:
@@ -14,7 +13,7 @@ It also includes Grad-CAM heatmaps to highlight the areas that influenced a pred
 
 ## App Preview
 
-![LungLab Streamlit UI](assets/images/lunglab-preview.png)
+![LungLab Streamlit UI](assets/images/preview.png)
 
 ## Overview
 
