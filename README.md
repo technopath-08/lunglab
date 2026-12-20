@@ -80,13 +80,13 @@ Evaluated on 5,912 chest X-ray images.
 | Normal | 0.95 | 0.99 | 0.97 |
 | Pneumonia | 0.99 | 0.98 | 0.98 |
 
-## 📈 Training Performance
+## Training Performance
 
 | Accuracy | Loss |
 | :---: | :---: |
 | ![Training Accuracy](outputs/graphs/accuracy.png) | ![Training Loss](outputs/graphs/loss.png) |
 
-## 📉 Evaluation Visualizations
+## Evaluation Visualizations
 
 | Confusion Matrix | ROC Curve |
 | :---: | :---: |
@@ -166,6 +166,5 @@ Note: The X-ray dataset and trained weights are not bundled in Git due to size a
 
 Pritesh Kumar Dash
 
-```
 
 ```
