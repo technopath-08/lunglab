@@ -1,4 +1,4 @@
-```markdown
+
 # 🩺 LungLab
 
 A deep-learning based chest X-ray classification system that uses **DenseNet121 transfer learning** to classify X-ray images into four categories:
