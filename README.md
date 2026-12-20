@@ -14,7 +14,7 @@ It also includes Grad-CAM heatmaps to highlight the areas that influenced a pred
 
 ## App Preview
 
-![LungLab Streamlit UI](assets/lunglab-preview.png)
+![LungLab Streamlit UI](assets/images/lunglab-preview.png)
 
 ## Overview
 
