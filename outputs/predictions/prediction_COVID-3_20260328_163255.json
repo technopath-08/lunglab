@@ -1,0 +1,26 @@
+{
+    "image_path": "dataset/split/test/covid\\COVID-3.png",
+    "timestamp": "20260328_163255",
+    "model_used": "latest_from_checkpoints",
+    "result": {
+        "class_name": "covid",
+        "confidence": 0.9497,
+        "class_index": 0,
+        "top_2": [
+            {
+                "class": "covid",
+                "probability": 0.9496595859527588
+            },
+            {
+                "class": "lung_opacity",
+                "probability": 0.03135474771261215
+            }
+        ],
+        "all_probabilities": [
+            0.9496595859527588,
+            0.03135474771261215,
+            0.01074527483433485,
+            0.008240372873842716
+        ]
+    }
+}

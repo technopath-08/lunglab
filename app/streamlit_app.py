@@ -11,8 +11,12 @@ if ROOT_DIR not in sys.path:
 
 st.set_page_config(page_title="LungLab — Chest X-ray AI", layout="centered")
 
-st.title("🫁 LungLab — Chest X-ray Detection System")
-st.caption("Formerly COVID X-ray AI · Research & educational prototype (not for clinical diagnosis)")
+st.title("🫁 LungLab")
+st.subheader("Chest X-ray Detection System with Grad-CAM Explainability")
+st.warning(
+    "This system is for academic/research demonstration only. "
+    "It is not a substitute for professional medical diagnosis."
+)
 
 patient_name = st.text_input("Patient Name")
 patient_age = st.number_input("Patient Age", min_value=1, max_value=120, step=1)
