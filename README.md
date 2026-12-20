@@ -1,143 +1,84 @@
 
-# 🩺 LungLab
+# LungLab
 
-A deep-learning based chest X-ray classification system that uses **DenseNet121 transfer learning** to classify X-ray images into four categories:
+A deep learning chest X-ray classification project using DenseNet121 transfer learning to sort images into four classes:
 
 - COVID
 - Lung Opacity
 - Normal
 - Pneumonia
 
-The project also incorporates **Grad-CAM explainability**, allowing the system to visualize the regions of an X-ray that contributed to the model's prediction.
+It also includes Grad-CAM heatmaps to highlight the areas that influenced a prediction.
 
-> **Note:** This project is a research/educational prototype and is not intended for clinical diagnosis or medical decision-making.
+> Note: Research and educational prototype only. Not for clinical diagnosis or medical decisions.
 
----
+## App Preview
 
-## 📌 Overview
+![LungLab Streamlit UI](assets/lunglab-preview.png)
 
-**LungLab** (formerly *COVID X-ray AI*) was originally built during the final year of my MCA while learning machine learning and developing my final-year project work. After advancing to a broader setup with a stronger dataset and more classes, this repository serves as a focused 4-class practice build covering a complete machine-learning pipeline:
+## Overview
 
-- Dataset preparation
-- Image preprocessing
-- Data augmentation
-- Transfer learning
-- Model fine-tuning
-- Class imbalance handling
-- Model evaluation
-- Explainable AI using Grad-CAM
-- REST API deployment
-- Streamlit-based user interface
-- Automated PDF report generation
+LungLab (formerly COVID X-ray AI) started during the final year of my MCA while building out my final-year ML work. After moving on to a wider setup with more classes and data, I kept this repo as a focused 4-class build covering the full pipeline: dataset prep, preprocessing, augmentation, fine-tuning, evaluation, Grad-CAM, a FastAPI service, a Streamlit UI, and PDF reporting.
 
-The system takes a chest X-ray as input and produces a predicted class along with prediction confidence and an explainability heatmap.
+## Model
 
----
-
-## 🧠 Model
-
-The core classification model is **DenseNet121**, pretrained on ImageNet and fine-tuned for chest X-ray classification.
-
-### Architecture
+Fine-tuned DenseNet121 initialized from ImageNet weights.
 
 ```text
 Input X-ray
     │
     ▼
-Image Preprocessing
-224 × 224 × 3
+Preprocessing (224 x 224 x 3)
     │
     ▼
-DenseNet121
-(ImageNet pretrained)
+DenseNet121 (ImageNet weights, last 200 layers fine-tuned)
     │
     ▼
-Global Average Pooling
+GlobalAveragePooling -> Dense(256) -> BN -> Dropout(0.5)
+                     -> Dense(128) -> BN -> Dropout(0.3)
     │
     ▼
-Dense Layer (256)
-    │
-Batch Normalization
-    │
-Dropout (0.5)
-    │
-    ▼
-Dense Layer (128)
-    │
-Batch Normalization
-    │
-Dropout (0.3)
-    │
-    ▼
-Softmax Classifier
-    │
-    ├── COVID
-    ├── Lung Opacity
-    ├── Normal
-    └── Pneumonia
+Softmax (4 classes)
 
 ```
 
-### Training Configuration
+### Training Setup
 
 | Parameter | Value |
 | --- | --- |
-| Architecture | DenseNet121 |
-| Input size | 224 × 224 × 3 |
+| Backbone | DenseNet121 |
+| Input size | 224 x 224 x 3 |
 | Batch size | 16 |
 | Learning rate | 1e-4 |
-| Maximum epochs | 25 |
+| Epochs (max) | 25 |
 | Optimizer | Adam |
-| Loss | Categorical Cross-Entropy |
+| Loss | Categorical cross-entropy |
 | Label smoothing | 0.02 |
-| Data augmentation | Rotation, zoom, shear, shift, flip, brightness |
-| Random seed | 42 |
-| Fine-tuning | Last 200 DenseNet layers |
+| Augmentation | Rotation, zoom, shear, shift, flip, brightness |
+| Seed | 42 |
 
-The training pipeline also uses:
+Callbacks and training aids: early stopping, ReduceLROnPlateau, checkpoints, TensorBoard logs, class weights.
 
-* Early Stopping
-* ReduceLROnPlateau
-* Model Checkpointing
-* TensorBoard logging
-* Class weighting
+## Explainability (Grad-CAM)
 
----
+Generates class activation heatmaps over input X-rays so predictions can be inspected alongside confidence scores rather than treated as raw labels.
 
-## 🔍 Explainable AI — Grad-CAM
+## Evaluation
 
-The project uses **Gradient-weighted Class Activation Mapping (Grad-CAM)** to provide visual explanations for model predictions.
-
-Instead of returning only a predicted class and confidence score, the system can generate a heatmap showing image regions that contributed to the model's prediction.
-
-This provides an additional interpretability layer for the classification system and demonstrates the application of **Explainable AI (XAI)** to medical imaging research.
-
----
-
-## 📊 Evaluation
-
-The final evaluated model was tested on **5,912 X-ray images**.
-
-### Overall Performance
+Evaluated on 5,912 chest X-ray images.
 
 | Metric | Score |
 | --- | --- |
-| Accuracy | **96%** |
-| Weighted F1 Score | **0.96** |
-| Macro F1 Score | **0.97** |
+| Accuracy | 96% |
+| Weighted F1 | 0.96 |
+| Macro F1 | 0.97 |
 
-### Class-wise Performance
-
-| Class | Precision | Recall | F1-score |
+| Class | Precision | Recall | F1 |
 | --- | --- | --- | --- |
 | COVID | 1.00 | 0.97 | 0.99 |
 | Lung Opacity | 0.97 | 0.92 | 0.94 |
 | Normal | 0.95 | 0.99 | 0.97 |
 | Pneumonia | 0.99 | 0.98 | 0.98 |
-
-The reported metrics are based on the evaluation results generated by the project.
-
----
 
 ## 📈 Training Performance
 
@@ -151,121 +92,38 @@ The reported metrics are based on the evaluation results generated by the projec
 | :---: | :---: |
 | ![Confusion Matrix](outputs/results/matrices/confusion_matrix_20260328_085650.png) | ![ROC Curve](outputs/results/matrices/roc_curve_20260328_085650.png) |
 
-The repository also contains the classification report generated during model evaluation.
-
----
-
-## 🏗️ System Architecture
+## Architecture
 
 ```text
-                    ┌───────────────────┐
-                    │    Chest X-ray    │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │   Streamlit UI    │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │     FastAPI       │
-                    │       API         │
-                    └─────────┬─────────┘
-                              │
-                              ▼
-                    ┌───────────────────┐
-                    │   DenseNet121     │
-                    │   Classification  │
-                    └─────────┬─────────┘
-                              │
-                    ┌─────────┴─────────┐
-                    ▼                   ▼
-             ┌──────────────┐   ┌──────────────┐
-             │ Prediction   │   │   Grad-CAM   │
-             │ + Confidence │   │ Explainability│
-             └──────┬───────┘   └──────┬───────┘
-                    │                  │
-                    └────────┬─────────┘
-                             ▼
-                    ┌───────────────────┐
-                    │   PDF Report      │
-                    └───────────────────┘
+Chest X-ray -> Streamlit UI -> FastAPI -> DenseNet121 -> Prediction + Grad-CAM -> PDF Report
 
 ```
 
----
+* `app/streamlit_app.py`: Upload form, patient fields, prediction view, Grad-CAM display, report download.
+* `api/app.py`: Inference endpoint wiring prediction, Grad-CAM, and PDF generation.
+* `models/`: Training, evaluation, Grad-CAM, and CLI/local prediction scripts.
+* `scripts/`: Dataset cleaning, resizing, splitting, and checks.
+* `utils/`: Model conversion and PDF report helpers.
 
-## 🖥️ Application
-
-The project contains two application layers.
-
-### Streamlit Interface
-
-The Streamlit application provides the user-facing interface for:
-
-* Patient information
-* Chest X-ray image upload
-* Prediction results
-* Confidence display
-* Explainability visualization
-* Report generation workflow
-
-### FastAPI Backend
-
-The FastAPI backend provides the prediction API responsible for:
-
-* Receiving uploaded X-ray images
-* Running model inference
-* Generating Grad-CAM visualizations
-* Generating PDF reports
-
----
-
-## 📁 Project Structure
+## Project Layout
 
 ```text
 LungLab/
-│
-├── api/
-│   └── app.py
-│
-├── app/
-│   └── streamlit_app.py
-│
+├── api/app.py
+├── app/streamlit_app.py
+├── assets/lunglab-preview.png
 ├── models/
 │   ├── gradcam.py
 │   ├── model_evaluation.py
 │   ├── model_training.py
 │   ├── predict.py
 │   └── test_model.py
-│
-├── notebooks/
-│   └── data_analysis.ipynb
-│
+├── notebooks/data_analysis.ipynb
 ├── outputs/
 │   ├── graphs/
-│   │   ├── accuracy.png
-│   │   └── loss.png
-│   │
 │   └── results/
-│       ├── matrices/
-│       │   ├── confusion_matrix_20260328_085650.png
-│       │   └── roc_curve_20260328_085650.png
-│       │
-│       └── reports/
-│           └── classification_report_20260328_085650.txt
-│
 ├── scripts/
-│   ├── clean_dataset.py
-│   ├── dataset_check.py
-│   ├── resize_images.py
-│   └── split_dataset.py
-│
 ├── utils/
-│   ├── convert_model.py
-│   └── pdf_generator.py
-│
 ├── config.py
 ├── requirements_ml.txt
 ├── requirements_ui.txt
@@ -273,240 +131,40 @@ LungLab/
 
 ```
 
----
-
-## ⚙️ Installation
-
-Clone the repository:
+## Setup and Run
 
 ```bash
 git clone [https://github.com/technopath-08/lunglab.git](https://github.com/technopath-08/lunglab.git)
 cd lunglab
-
-```
-
-Create a virtual environment:
-
-```bash
 python -m venv venv
-
-```
-
-Activate it on Windows:
-
-```powershell
 .\venv\Scripts\Activate.ps1
-
-```
-
-Install the machine-learning dependencies:
-
-```bash
 pip install -r requirements_ml.txt
-
-```
-
-Install the application dependencies:
-
-```bash
 pip install -r requirements_ui.txt
 
 ```
 
----
-
-## ▶️ Running the Application
-
-### 1. Start the FastAPI Backend
-
-From the project root:
+Start the API and UI in two terminals:
 
 ```bash
 uvicorn api.app:app --reload
 
 ```
 
-The API will run locally at:
-
-```text
-[http://127.0.0.1:8000](http://127.0.0.1:8000)
-
-```
-
-### 2. Start the Streamlit Application
-
-Open another terminal:
-
 ```bash
 streamlit run app/streamlit_app.py
 
 ```
 
-Streamlit will display the local application URL in the terminal.
+Note: The X-ray dataset and trained weights are not bundled in Git due to size and licensing constraints. For Streamlit Community Cloud deployment, point inference at local/cached artifacts or an external model URL rather than `127.0.0.1:8000`.
 
----
+## Notes and Limitations
 
-## 🧪 Model Training
+* Results depend on image quality, preprocessing, class balance, and domain shift outside the evaluation split.
+* Kept separate from RespiraVision, which expands on this work with a larger dataset and broader scope.
 
-The training pipeline is implemented in:
+## Author
 
-```text
-models/model_training.py
-
-```
-
-The main configuration is controlled through:
-
-```text
-config.py
-
-```
-
-The expected dataset structure is:
-
-```text
-dataset/
-└── split/
-    ├── train/
-    │   ├── covid/
-    │   ├── lung_opacity/
-    │   ├── normal/
-    │   └── pneumonia/
-    │
-    ├── val/
-    │   ├── covid/
-    │   ├── lung_opacity/
-    │   ├── normal/
-    │   └── pneumonia/
-    │
-    └── test/
-        ├── covid/
-        ├── lung_opacity/
-        ├── normal/
-        └── pneumonia/
-
-```
-
-The dataset itself is **not included in this repository** because of its size and dataset licensing considerations.
-
----
-
-## 🔬 Model Evaluation
-
-Model evaluation is implemented in:
-
-```text
-models/model_evaluation.py
-
-```
-
-The evaluation pipeline generates:
-
-* Accuracy
-* Precision
-* Recall
-* F1 score
-* Macro F1
-* Micro F1
-* AUC
-* Top-2 accuracy
-* Classification report
-* Confusion matrix
-* ROC curves
-* Prediction confidence statistics
-
----
-
-## 🧩 Technologies Used
-
-### Machine Learning
-
-* Python
-* TensorFlow / Keras
-* DenseNet121
-* NumPy
-* Scikit-learn
-* OpenCV
-* Matplotlib
-* Seaborn
-
-### Application
-
-* FastAPI
-* Streamlit
-* Uvicorn
-
-### Explainability
-
-* Grad-CAM
-
-### Development
-
-* Jupyter Notebook
-* Git
-* VS Code
-
----
-
-## 🎯 Key Learning Outcomes
-
-This project provided practical experience with:
-
-* Transfer learning
-* Fine-tuning pretrained CNN architectures
-* Medical image classification
-* Data augmentation
-* Class imbalance handling
-* Model evaluation
-* Explainable AI
-* REST API development
-* ML model serving
-* Streamlit application development
-* Automated report generation
-* End-to-end machine-learning project organization
-
----
-
-## 🚧 Limitations
-
-This project is a research/educational prototype.
-
-It should **not** be used as a standalone medical diagnostic system.
-
-Model performance can depend on:
-
-* Dataset composition
-* Image quality
-* Dataset distribution
-* Preprocessing
-* Training configuration
-* Generalization to unseen clinical environments
-
-Clinical deployment would require extensive external validation, clinical testing, regulatory review, and integration with appropriate medical workflows.
-
----
-
-## 🔗 Project Evolution
-
-**LungLab** (formerly *COVID X-ray AI*) is maintained as an independent secondary/practice repository.
-
-The work and experience gained from this project later contributed to the development of **RespiraVision**, a broader AI-based medical imaging product concept expanded with a better dataset and more classes.
-
-The two projects are maintained separately because they represent different stages, implementations, and objectives.
-
----
-
-## 📄 License
-
-This repository is intended primarily for educational and research purposes.
-
-Please review the licenses and usage requirements of any external datasets, pretrained models, and third-party resources used with this project.
-
----
-
-## 👤 Author
-
-**Pritesh Kumar Dash**
+Pritesh Kumar Dash
 
 ```
 
